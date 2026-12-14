@@ -275,7 +275,10 @@ object Imap {
         val oneClick = runCatching { m.getHeader("List-Unsubscribe-Post")?.any { it.contains("One-Click", true) } }
             .getOrNull() == true
         val msgId = runCatching { (m as MimeMessage).messageID }.getOrNull()?.trim() ?: ""
-        return Mail(f.getUID(m), addr, name, subject, date, m.isSet(Flags.Flag.SEEN), unsub, oneClick, msgId)
+        val to = runCatching { m.allRecipients }.getOrNull().orEmpty().joinToString(" ") { r ->
+            (r as? InternetAddress)?.let { "${it.address.orEmpty()} ${it.personal.orEmpty()}" } ?: r.toString()
+        }.lowercase().trim()
+        return Mail(f.getUID(m), addr, name, subject, date, m.isSet(Flags.Flag.SEEN), unsub, oneClick, msgId, to)
     }
 
     class SyncResult(val total: Int, val added: Int, val autoDeleted: Int)

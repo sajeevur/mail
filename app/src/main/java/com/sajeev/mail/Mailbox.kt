@@ -9,6 +9,7 @@ data class Mail(
     val seen: Boolean, val unsub: String, val oneClick: Boolean,
     /** Message-ID header: the same in every folder, so a lock follows the email (blank for old cache entries). */
     val msgId: String = "",
+    val to: String = "",
 )
 
 /** All emails from one sender (or one domain). */
@@ -56,12 +57,14 @@ object Mailbox {
     /** Drop what's in memory (switching account). */
     @Synchronized fun forget() { caches.clear() }
 
+    private const val CACHE_VERSION = 2
+
     private fun file(c: Context, key: String) = File(c.filesDir, "cache${Accounts.sfx(c)}_$key.json")
 
     private fun load(c: Context, key: String): Cache = try {
         // Read as it goes, like [save] writes it.
         android.util.JsonReader(file(c, key).bufferedReader()).use { r ->
-            var uv = -1L; var t = 0L; var lim = -1; var ms = -1L
+            var uv = -1L; var t = 0L; var lim = -1; var ms = -1L; var v = 0
             val map = HashMap<Long, Mail>()
             r.beginObject()
             while (r.hasNext()) when (r.nextName()) {
@@ -69,12 +72,14 @@ object Mailbox {
                 "t" -> t = r.nextLong()
                 "lim" -> lim = r.nextInt()
                 "ms" -> ms = r.nextLong()
+                "v" -> v = r.nextInt()
                 "m" -> {
                     r.beginArray()
                     while (r.hasNext()) {
                         r.beginArray()
                         val mail = Mail(r.nextLong(), r.nextString(), r.nextString(), r.nextString(), r.nextLong(),
-                            r.nextInt() == 1, r.nextString(), r.nextInt() == 1, if (r.hasNext()) r.nextString() else "")
+                            r.nextInt() == 1, r.nextString(), r.nextInt() == 1, if (r.hasNext()) r.nextString() else "",
+                            if (r.hasNext()) r.nextString() else "")
                         while (r.hasNext()) r.skipValue()
                         r.endArray()
                         map[mail.uid] = mail
@@ -84,7 +89,7 @@ object Mailbox {
                 else -> r.skipValue()
             }
             r.endObject()
-            Cache(uv, map, t, lim, ms)
+            if (v < CACHE_VERSION) Cache(-1, emptyMap(), 0) else Cache(uv, map, t, lim, ms)
         }
     } catch (e: Throwable) {
         // Damaged, or too big for this phone's memory: start again with a fresh scan rather than fail (or crash) on
@@ -104,12 +109,12 @@ object Mailbox {
             // Written as it goes (not built in memory first): a big mailbox stays within the phone's memory.
             android.util.JsonWriter(tmp.bufferedWriter()).use { w ->
                 w.beginObject()
-                w.name("uv").value(cache.uidValidity).name("t").value(cache.updated)
+                w.name("v").value(CACHE_VERSION.toLong()).name("uv").value(cache.uidValidity).name("t").value(cache.updated)
                 w.name("lim").value(cache.limit.toLong()).name("ms").value(cache.modseq)
                 w.name("m").beginArray()
                 for (m in cache.mails.values) {
                     w.beginArray().value(m.uid).value(m.addr).value(m.name).value(m.subject).value(m.date)
-                        .value(if (m.seen) 1L else 0L).value(m.unsub).value(if (m.oneClick) 1L else 0L).value(m.msgId).endArray()
+                        .value(if (m.seen) 1L else 0L).value(m.unsub).value(if (m.oneClick) 1L else 0L).value(m.msgId).value(m.to).endArray()
                 }
                 w.endArray().endObject()
             }

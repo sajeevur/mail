@@ -375,7 +375,7 @@ class MainActivity : BaseActivity() {
         lockedSenders = Mailbox.lockedSenders(this); lockedIds = Mailbox.locked(this)
         if (query.isNotEmpty()) groups = groups.filter { g ->
             g.key.contains(query) || g.label.lowercase().contains(query) || g.sub.lowercase().contains(query) ||
-                g.mails.any { it.subject.lowercase().contains(query) || it.name.lowercase().contains(query) }
+                g.mails.any { it.subject.lowercase().contains(query) || it.name.lowercase().contains(query) || it.to.contains(query) }
         }
         shown = when (sort) {
             1 -> groups.sortedByDescending { it.latest.date }
