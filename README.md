@@ -23,7 +23,7 @@ Because Mail is a private app, it must be registered once in *your* Google Cloud
    audience **External**, finish. Then **Audience → Publish app** (otherwise Google asks you to sign in again every 7 days;
    if publishing is refused, add your Gmail under *Test users* instead).
 3. **Clients → Create client → Android**: package name `com.sajeev.mail`,
-   SHA-1 `65:C3:36:25:FA:4D:D7:E9:1C:BA:5D:39:8B:13:E1:CA:1E:2D:63:00` → Create.
+   SHA-1 `03:81:25:C2:FE:70:A1:21:F6:57:5A:12:73:3A:9F:81:64:3F:2B:AA` → Create.
 4. In the app tap **Sign in with Google**. On "Google hasn't verified this app" tap Advanced → Go to Mail → Allow.
 
 The SHA-1 belongs to the signing key in the `MAIL_SIGNING_*` secrets (below); builds signed with any other key get

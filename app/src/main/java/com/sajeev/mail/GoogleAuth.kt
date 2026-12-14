@@ -69,7 +69,7 @@ object GoogleAuth {
     }.getOrDefault("unknown")
 
     /** The permanent Mail key registered in Google Cloud. */
-    const val EXPECTED_SHA1 = "65:C3:36:25:FA:4D:D7:E9:1C:BA:5D:39:8B:13:E1:CA:1E:2D:63:00"
+    const val EXPECTED_SHA1 = "03:81:25:C2:FE:70:A1:21:F6:57:5A:12:73:3A:9F:81:64:3F:2B:AA"
 
     fun explain(e: ApiException): String = when (e.statusCode) {
         10 -> "Google doesn't recognise this app yet. Finish the one-time Google Cloud setup " +
