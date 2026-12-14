@@ -11,7 +11,7 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <application
-        android:label="Mail"
+        android:label="Amvo Mail"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher"
         android:theme="@style/MailTheme"
@@ -40,7 +40,7 @@
         <!-- Appears in other apps' Share menu, and handles mailto: links. -->
         <activity android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|keyboard|navigation"
             android:name=".ComposeActivity" android:exported="true" android:windowSoftInputMode="adjustResize"
-            android:label="Mail">
+            android:label="Amvo Mail">
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />

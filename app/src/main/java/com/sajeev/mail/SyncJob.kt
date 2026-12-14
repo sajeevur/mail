@@ -114,7 +114,7 @@ class SyncJob : JobService() {
             // On a locked phone screen: just how many, no names or subjects.
             b.setVisibility(Notification.VISIBILITY_PRIVATE).setPublicVersion(Notification.Builder(c, CHANNEL)
                 .setSmallIcon(R.drawable.ic_mail).setColor(0xFF1A56DB.toInt())
-                .setContentTitle("Mail").setContentText(if (fresh.size == 1) "1 new email" else "${"%,d".format(fresh.size)} new emails").build())
+                .setContentTitle("Amvo Mail").setContentText(if (fresh.size == 1) "1 new email" else "${"%,d".format(fresh.size)} new emails").build())
             runCatching { nm.notify(Accounts.active(c).ifEmpty { "first" }, 1, b.build()) }
         }
 

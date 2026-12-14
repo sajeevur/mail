@@ -83,7 +83,7 @@ class SettingsActivity : BaseActivity() {
         }
 
         section("About")
-        card { row(R.drawable.ic_info, "Mail", "Version ${version()}") { about() } }
+        card { row(R.drawable.ic_info, "Amvo Mail", "Version ${version()}") { about() } }
     }
 
     // ---- layout ----
@@ -264,7 +264,7 @@ class SettingsActivity : BaseActivity() {
     private fun version(): String = runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull() ?: "?"
 
     private fun about() {
-        popup(R.drawable.ic_mail, "Mail", "Version ${version()}\n\nDeveloper: Sajeev Kumar\nsajeevur@gmail.com")
+        popup(R.drawable.ic_mail, "Amvo Mail", "Version ${version()}\n\nDeveloper: Sajeev Kumar\nsajeevur@gmail.com")
             .primary("Close").show()
     }
 }

@@ -29,6 +29,6 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: mail-latest
-          name: Mail (latest build)
+          name: Amvo Mail (latest build)
           make_latest: false
           files: Mail.apk

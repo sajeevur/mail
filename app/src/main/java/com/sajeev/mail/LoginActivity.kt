@@ -49,7 +49,7 @@ class LoginActivity : BaseActivity() {
         logo.addView(android.widget.ImageView(this).apply { setImageResource(R.drawable.ic_logo) },
             android.widget.FrameLayout.LayoutParams(-1, -1))
         col.addView(logo, lp(px(112), px(112)))
-        col.addView(text("Mail", 32f, cText, true).apply { gravity = Gravity.CENTER }, lp(-2, -2, t = 24))
+        col.addView(text("Amvo Mail", 32f, cText, true).apply { gravity = Gravity.CENTER }, lp(-2, -2, t = 24))
         col.addView(text(if (adding) "Add another email account" else "Sign in to your email", 16f, cSub).apply { gravity = Gravity.CENTER }, lp(-2, -2, t = 6))
         col.addView(View(this), lp(h = 0, weight = 1f))
 

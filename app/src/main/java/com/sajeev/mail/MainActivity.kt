@@ -59,7 +59,7 @@ class MainActivity : BaseActivity() {
         byDomain = Mailbox.byDomain(this); sort = NEWEST   // newest emails on top, always
 
         headerLogo()
-        subTitle = headerTitle("Mail", Account.email(this)).second
+        subTitle = headerTitle("Amvo Mail", Account.email(this)).second
         // ⟳ always shows the refreshing popup straight away (even if a refresh is already running).
         header.addView(headerIcon(R.drawable.ic_refresh) {
             if (syncing) { quietRun = false; loader.show("Refreshing", "Checking for new mail", delayMs = 0) } else sync(force = true, now = true)
