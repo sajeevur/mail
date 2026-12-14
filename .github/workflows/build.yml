@@ -16,11 +16,14 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.10.2' }
       - name: Restore signing key
-        env: { MAIL_SIGNING_KEYSTORE: '${{ secrets.MAIL_SIGNING_KEYSTORE }}' }
+        env: { MAIL_SIGNING_KEYSTORE: '${{ secrets.MAIL_SIGNING_KEYSTORE }}', MAIL_SIGNING_PASSWORD: '${{ secrets.MAIL_SIGNING_PASSWORD }}' }
         run: |
-          if [ -n "$MAIL_SIGNING_KEYSTORE" ]; then echo "$MAIL_SIGNING_KEYSTORE" | base64 -d > app/release.keystore
+          if [ -n "$MAIL_SIGNING_KEYSTORE" ]; then printf %s "$MAIL_SIGNING_KEYSTORE" | tr -d ' \r\n\t' | base64 -d > app/release.keystore
+            echo "keystore sha256: $(sha256sum app/release.keystore | cut -c1-12), password length: $(printf %s "$MAIL_SIGNING_PASSWORD" | tr -d ' \r\n\t' | wc -c)"
           else echo "::warning::MAIL_SIGNING_KEYSTORE secret not set; using a throwaway key (updates won't install over old builds)"; fi
-      - run: gradle :app:assembleRelease
+      - run: |
+          export MAIL_SIGNING_PASSWORD="$(printf %s "$MAIL_SIGNING_PASSWORD" | tr -d ' \r\n\t')"
+          gradle :app:assembleRelease
         env: { MAIL_SIGNING_PASSWORD: '${{ secrets.MAIL_SIGNING_PASSWORD }}' }
       - run: cp app/build/outputs/apk/release/*.apk Mail.apk
       - uses: actions/upload-artifact@v4
