@@ -86,7 +86,7 @@ class SyncJob : JobService() {
             // Locked emails and senders: their subject stays hidden (it would show on the lock screen).
             val locked = Mailbox.locked(c); val lockedSenders = Mailbox.lockedSenders(c)
             fun subject(m: Mail) = if (m.msgId in locked || Mailbox.isSenderLocked(lockedSenders, m.addr)) "🔒 Locked email"
-                else m.subject.ifBlank { "(no subject)" }
+                else m.subject.ifBlank { "(no subject)" }.let { if (it.length > 60) it.take(57).trimEnd() + "…" else it }
             val home = Intent(c, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
             val flags = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
             val b = Notification.Builder(c, CHANNEL)
@@ -99,18 +99,16 @@ class SyncJob : JobService() {
                 .setNumber(fresh.size)
             if (fresh.size == 1) {
                 val m = fresh.first()
-                // Opens the email, with the list behind it for Back.
                 val read = Intent(c, ReadActivity::class.java).putExtra("folder", "inbox").putExtra("uid", m.uid)
                 b.setContentTitle(m.name.ifBlank { m.addr })
                     .setContentText(subject(m))
                     .setContentIntent(PendingIntent.getActivities(c, 1, arrayOf(home, read), flags))
             } else {
-                val style = Notification.InboxStyle()
-                fresh.take(6).forEach { style.addLine("${it.name.ifBlank { it.addr }}: ${subject(it)}") }
-                if (fresh.size > 6) style.setSummaryText("+${fresh.size - 6} more")
-                b.setContentTitle("${"%,d".format(fresh.size)} new emails")
-                    .setContentText(fresh.take(3).joinToString(", ") { it.name.ifBlank { it.addr } })
-                    .setStyle(style)
+                val senders = fresh.groupBy { it.addr }.values.sortedByDescending { it.size }
+                    .map { l -> l.first().name.ifBlank { l.first().addr }.let { if (l.size > 1) "$it (${l.size})" else it } }
+                val text = senders.take(3).joinToString(", ") + if (senders.size > 3) " +${senders.size - 3} more" else ""
+                b.setContentTitle("${"%,d".format(fresh.size)} new emails from ${BaseActivity.plural(senders.size, "sender")}")
+                    .setContentText(text)
                     .setContentIntent(PendingIntent.getActivity(c, 0, home, flags))
             }
             // On a locked phone screen: just how many, no names or subjects.
